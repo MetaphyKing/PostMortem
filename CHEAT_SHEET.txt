@@ -1,0 +1,161 @@
+================================================================================
+                       POSTMORTEM CHEAT SHEET
+          After-Action Learning & Pattern Analysis for Multi-Agent Systems
+================================================================================
+
+QUICK REFERENCE
+--------------------------------------------------------------------------------
+
+  ANALYZE SESSION:
+    python postmortem.py session.json
+    python postmortem.py session.json --format json -o report.json
+    python postmortem.py session.json --agents FORGE CLIO NEXUS
+
+--------------------------------------------------------------------------------
+CLI COMMANDS
+--------------------------------------------------------------------------------
+
+  postmortem.py <log_file> [OPTIONS]
+
+  Arguments:
+    log_file          Path to session log file (JSON or text)
+
+  Options:
+    --format, -f      markdown | json (default: markdown)
+    --output, -o      Save report to file
+    --agents, -a      Known agent names (space-separated)
+    --version, -v     Show version
+
+  Examples:
+    python postmortem.py session.json
+    python postmortem.py session.json -f json -o report.json
+    python postmortem.py session.json -a FORGE CLIO NEXUS BOLT
+
+--------------------------------------------------------------------------------
+LOG FILE FORMATS
+--------------------------------------------------------------------------------
+
+  JSON ARRAY:
+    [
+      {"sender": "FORGE", "content": "@NEXUS review", "mentions": ["NEXUS"]},
+      {"sender": "NEXUS", "content": "ACK", "has_ack": true}
+    ]
+
+  JSON OBJECT:
+    {
+      "session_id": "test-001",
+      "messages": [...]
+    }
+
+  TEXT FORMAT:
+    [FORGE] 2026-01-24T10:00:00 @NEXUS please review
+    [NEXUS] 2026-01-24T10:01:00 ACK, reviewing
+
+--------------------------------------------------------------------------------
+MESSAGE FIELDS
+--------------------------------------------------------------------------------
+
+  Required:
+    sender            Agent name who sent message
+    content           Message text
+
+  Optional:
+    timestamp         ISO format datetime
+    mentions          List of @mentioned agents
+    has_ack           True if message is acknowledgment
+    has_vote          True if message contains vote
+    line_number       Line number in source file
+
+--------------------------------------------------------------------------------
+FAILURE TYPES
+--------------------------------------------------------------------------------
+
+  Type              Description                    Severity   Tool Fix
+  ----              -----------                    --------   --------
+  missed_mention    @mention not acknowledged      HIGH       MentionGuard
+  vote_error        Incorrect vote count           MEDIUM     VoteTally
+  fact_error        Claim contradicts evidence     HIGH       ConversationAuditor
+  false_claim       "Not mentioned" when was       HIGH       LiveAudit
+  late_response     Response > 120s threshold      LOW        ResponseTimer
+  context_loss      Lost context information       MEDIUM     ContextPreserver
+
+--------------------------------------------------------------------------------
+PERFORMANCE GRADES
+--------------------------------------------------------------------------------
+
+  Grade   Score Range   Description
+  -----   -----------   -----------
+  A       90-100        Excellent performance
+  B       80-89         Good performance
+  C       70-79         Satisfactory
+  D       60-69         Needs improvement
+  F       0-59          Poor performance
+
+  Grade Calculation:
+    - Acknowledgment rate: 40%
+    - Accuracy rate: 40%
+    - Response time: 20%
+    - Deductions for failures
+
+--------------------------------------------------------------------------------
+PYTHON API
+--------------------------------------------------------------------------------
+
+  BASIC USAGE:
+    from pathlib import Path
+    from postmortem import PostMortem
+    
+    analyzer = PostMortem()
+    report = analyzer.analyze_session(Path("session.json"))
+    print(analyzer.format_markdown(report))
+
+  WITH KNOWN AGENTS:
+    analyzer = PostMortem(known_agents=["FORGE", "CLIO", "NEXUS"])
+    report = analyzer.analyze_session(Path("session.json"))
+
+  ACCESS REPORT DATA:
+    report.overall_health_score    # 0-100
+    report.failures               # List[Failure]
+    report.agent_performances     # Dict[str, AgentPerformance]
+    report.recommendations        # List[Recommendation]
+
+  FORMAT OUTPUT:
+    markdown = analyzer.format_markdown(report)
+    json_str = analyzer.format_json(report)
+
+--------------------------------------------------------------------------------
+3-LAYER DEFENSE SYSTEM
+--------------------------------------------------------------------------------
+
+  Layer 1 (Prevention):    MentionGuard - Force acknowledgment
+  Layer 2 (Detection):     LiveAudit, CheckerAccountability - Real-time
+  Layer 3 (Learning):      PostMortem - After-action analysis <-- THIS
+
+--------------------------------------------------------------------------------
+COMMON PATTERNS
+--------------------------------------------------------------------------------
+
+  DAILY ANALYSIS:
+    python postmortem.py daily_session.json -o reports/$(date +%F).md
+
+  AUTOMATED HEALTH CHECK:
+    python postmortem.py session.json -f json | jq '.overall_health_score'
+
+  SAVE TO MEMORY CORE:
+    python postmortem.py session.json -o D:/BEACON_HQ/MEMORY_CORE_V2/...
+
+--------------------------------------------------------------------------------
+VERSION INFO
+--------------------------------------------------------------------------------
+
+  Tool:       PostMortem
+  Version:    1.0.0
+  Python:     3.8+
+  Deps:       Zero (standard library only)
+  Author:     ATLAS (Team Brain)
+  Owner:      Logan Smith / Metaphy LLC
+  Requested:  CLIO (Layer 3 of 3-Layer Defense)
+
+================================================================================
+                  Learn from failures. Prevent recurrence.
+================================================================================

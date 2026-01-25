@@ -1,0 +1,20 @@
+# PostMortem Requirements
+# =========================
+# This tool uses ONLY Python standard library!
+# No external dependencies required.
+#
+# Minimum Python version: 3.8+
+#
+# Standard library modules used:
+# - os, pathlib (file operations)
+# - json (data parsing and export)
+# - re (pattern matching)
+# - datetime, timedelta (timestamps)
+# - dataclasses (data structures)
+# - typing (type hints)
+# - enum (enumerations)
+# - logging (debug output)
+# - hashlib (ID generation)
+#
+# For development/testing:
+# pytest>=7.0.0
